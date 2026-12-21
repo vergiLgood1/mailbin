@@ -2,7 +2,7 @@
 
 Mailbin is a **self-hosted disposable email** service that runs entirely on **Cloudflare Workers** — no VPS required. It uses Cloudflare Email Workers to receive inbound email, D1 for storage, and serves a clean web UI from the edge.
 
-> **Repo**: [github.com/vergiLgood1/tempik](https://github.com/vergiLgood1/tempik)
+> **Repo**: [github.com/vergiLgood1/mailbin](https://github.com/vergiLgood1/mailbin)
 
 ---
 
@@ -41,7 +41,7 @@ Before you start, you need:
 ## Step 1 — Clone & install dependencies
 
 ```bash
-git clone https://github.com/vergiLgood1/tempik.git
+git clone https://github.com/vergiLgood1/mailbin.git
 cd mailbin
 npm install
 ```
