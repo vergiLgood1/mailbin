@@ -11,6 +11,7 @@ export interface Message {
   from_address: string;
   subject: string;
   body: string;
+  html_body?: string;
   received_at: string;
 }
 
@@ -65,10 +66,10 @@ export async function insertMessage(
 ): Promise<void> {
   await db
     .prepare(
-      `INSERT INTO messages (id, inbox_address, from_address, subject, body)
-       VALUES (?, ?, ?, ?, ?)`
+      `INSERT INTO messages (id, inbox_address, from_address, subject, body, html_body)
+       VALUES (?, ?, ?, ?, ?, ?)`
     )
-    .bind(msg.id, msg.inbox_address, msg.from_address, msg.subject, msg.body)
+    .bind(msg.id, msg.inbox_address, msg.from_address, msg.subject, msg.body, msg.html_body || '')
     .run();
 }
 

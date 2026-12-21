@@ -24,7 +24,8 @@ export async function handleEmail(message: ForwardableEmailMessage, env: EmailHa
     const parsed = await parser.parse(rawStream);
 
     const subject = parsed.subject || '(no subject)';
-    const body = parsed.text?.trim() || parsed.html || '';
+    const body = parsed.text?.trim() || '';
+    const htmlBody = parsed.html || '';
 
     const db = env.DB;
 
@@ -42,6 +43,7 @@ export async function handleEmail(message: ForwardableEmailMessage, env: EmailHa
       from_address: from,
       subject,
       body,
+      html_body: htmlBody,
     });
 
     console.log(`[email] Stored message ${msgId} for ${to}`);
