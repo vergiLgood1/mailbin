@@ -53,7 +53,7 @@ export async function getSessionInboxes(db: D1Database, sessionId: string): Prom
 export async function getMessages(db: D1Database, inboxAddress: string): Promise<Message[]> {
   return db
     .prepare(
-      'SELECT * FROM messages WHERE inbox_address = ? ORDER BY received_at DESC'
+      'SELECT id, inbox_address, from_address, subject, body, html_body, received_at FROM messages WHERE inbox_address = ? ORDER BY received_at DESC'
     )
     .bind(inboxAddress)
     .all<Message>()

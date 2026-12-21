@@ -6,9 +6,11 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "node --test tests/*.test.mjs",
-    "db:create": "wrangler d1 create tempik-db",
-    "db:migrate": "wrangler d1 execute tempik-db --file=src/db/schema.sql",
-    "db:local": "wrangler d1 execute tempik-db --local --file=src/db/schema.sql"
+    "db:create": "wrangler d1 create mailbin-db",
+    "db:migrate": "wrangler d1 execute mailbin-db --file=src/db/schema.sql",
+    "db:local": "wrangler d1 execute mailbin-db --local --file=src/db/schema.sql",
+    "db:migrate:html-body": "wrangler d1 execute mailbin-db --file=src/db/migrations/0002_add_html_body.sql",
+    "db:migrate:html-body:local": "wrangler d1 execute mailbin-db --local --file=src/db/migrations/0002_add_html_body.sql"
   },
   "dependencies": {
     "hono": "^4.4.0",

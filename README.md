@@ -82,7 +82,7 @@ workers_dev = false
 # D1 Database — leave database_id empty for now, we'll fill it in Step 4
 [[d1_databases]]
 binding = "DB"
-database_name = "tempik-db"
+database_name = "mailbin-db"
 database_id = ""
 
 # Email Worker
@@ -117,17 +117,17 @@ enabled = true
 ## Step 4 — Create the D1 database
 
 ```bash
-npx wrangler d1 create tempik-db
+npx wrangler d1 create mailbin-db
 ```
 
 You'll see output like:
 
 ```
-✅ Successfully created DB 'tempik-db'
+✅ Successfully created DB 'mailbin-db'
 
 [[d1_databases]]
 binding = "DB"
-database_name = "tempik-db"
+database_name = "mailbin-db"
 database_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 ```
 
@@ -140,7 +140,7 @@ Copy the `database_id` into your `wrangler.toml`.
 Push the schema to your **remote** D1 database on Cloudflare:
 
 ```bash
-npx wrangler d1 execute tempik-db --remote --file=src/db/schema.sql
+npx wrangler d1 execute mailbin-db --remote --file=src/db/schema.sql
 ```
 
 This creates four tables:
@@ -150,6 +150,16 @@ This creates four tables:
 - `session_inboxes` — which inboxes belong to which session
 
 > **Note:** The `--remote` flag is important — without it, the schema only applies locally. You want it on Cloudflare's servers.
+
+### Existing database upgrade (html_body)
+
+If your D1 database was created before the email detail feature, run this once:
+
+```bash
+npx wrangler d1 execute mailbin-db --remote --file=src/db/migrations/0002_add_html_body.sql
+```
+
+Fresh databases already get `html_body` from `src/db/schema.sql`.
 
 ---
 
@@ -229,12 +239,12 @@ If you don't already have an SPF record, add one so emails don't get flagged as 
 | `npm run db:local` | Apply schema to local D1 (for dev) |
 | `npx wrangler dev` | Run Worker locally |
 | `npx wrangler tail` | Stream live logs from production |
-| `npx wrangler d1 execute tempik-db --remote --command="SELECT * FROM messages LIMIT 10"` | Query the database |
+| `npx wrangler d1 execute mailbin-db --remote --command="SELECT * FROM messages LIMIT 10"` | Query the database |
 
 ### Check if emails are being received
 
 ```bash
-npx wrangler d1 execute tempik-db --remote --command="SELECT * FROM messages ORDER BY received_at DESC LIMIT 5;"
+npx wrangler d1 execute mailbin-db --remote --command="SELECT * FROM messages ORDER BY received_at DESC LIMIT 5;"
 ```
 
 ### Watch live logs
@@ -304,7 +314,7 @@ Should show `*.ns.cloudflare.com`. Propagation can take up to 24 hours after cha
 1. The email was received but the inbox hasn't been linked to your browser session. Click **New** → type the exact local-part → click **Create** to claim it.
 2. Check the database:
    ```bash
-   npx wrangler d1 execute tempik-db --remote --command="SELECT * FROM messages ORDER BY received_at DESC LIMIT 5;"
+   npx wrangler d1 execute mailbin-db --remote --command="SELECT * FROM messages ORDER BY received_at DESC LIMIT 5;"
    ```
 3. Check live logs:
    ```bash
