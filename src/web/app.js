@@ -28,12 +28,12 @@ const appTitle = document.getElementById('appTitle');
 const appSubtitle = document.getElementById('appSubtitle');
 
 let appConfig = {
-  appName: 'Tempik',
+  appName: 'Mailbin',
   mailDomain: 'example.com',
-  webHost: 'tempik.example.com'
+  webHost: 'mailbin.example.com'
 };
 
-const SESSION_KEY = 'tempik_session_id';
+const SESSION_KEY = 'mailbin_session_id';
 let sessionId = localStorage.getItem(SESSION_KEY) || '';
 let currentMessages = [];
 let selectedMessageId = null;

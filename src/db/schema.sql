@@ -1,5 +1,5 @@
--- Tempik D1 Schema
--- Run: wrangler d1 execute tempik-db --file=src/db/schema.sql
+-- Mailbin D1 Schema
+-- Run: wrangler d1 execute mailbin-db --file=src/db/schema.sql
 
 CREATE TABLE IF NOT EXISTS inboxes (
   address TEXT PRIMARY KEY,
