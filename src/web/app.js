@@ -1,3 +1,5 @@
+import { getInitialTab, getPreview } from './detail-utils.js';
+
 const inboxSelect = document.getElementById('inboxSelect');
 const copyBtn = document.getElementById('copyBtn');
 const refreshBtn = document.getElementById('refreshBtn');
@@ -11,6 +13,17 @@ const domainSelect = document.getElementById('domainSelect');
 const currentInbox = document.getElementById('currentInbox');
 const messageCount = document.getElementById('messageCount');
 const messageList = document.getElementById('messageList');
+const messageDetail = document.getElementById('messageDetail');
+const detailFrom = document.getElementById('detailFrom');
+const detailTo = document.getElementById('detailTo');
+const detailSubject = document.getElementById('detailSubject');
+const detailReceived = document.getElementById('detailReceived');
+const detailText = document.getElementById('detailText');
+const detailHtml = document.getElementById('detailHtml');
+const detailHtmlFrame = document.getElementById('detailHtmlFrame');
+const tabText = document.getElementById('tabText');
+const tabHtml = document.getElementById('tabHtml');
+const closeDetailBtn = document.getElementById('closeDetailBtn');
 const appTitle = document.getElementById('appTitle');
 const appSubtitle = document.getElementById('appSubtitle');
 
@@ -22,6 +35,8 @@ let appConfig = {
 
 const SESSION_KEY = 'tempik_session_id';
 let sessionId = localStorage.getItem(SESSION_KEY) || '';
+let currentMessages = [];
+let selectedMessageId = null;
 
 async function fetchJson(url, options = {}) {
   const headers = {
@@ -39,6 +54,26 @@ async function fetchJson(url, options = {}) {
   });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
+}
+
+function createEmptyState(icon, title, sub) {
+  const wrap = document.createElement('div');
+  wrap.className = 'empty-state';
+
+  const iconEl = document.createElement('div');
+  iconEl.className = 'icon';
+  iconEl.textContent = icon;
+
+  const titleEl = document.createElement('div');
+  titleEl.className = 'title';
+  titleEl.textContent = title;
+
+  const subEl = document.createElement('div');
+  subEl.className = 'sub';
+  subEl.textContent = sub;
+
+  wrap.append(iconEl, titleEl, subEl);
+  return wrap;
 }
 
 async function loadConfig() {
@@ -76,8 +111,11 @@ async function loadInboxes(selectedAddress) {
     opt.textContent = 'Belum ada inbox';
     inboxSelect.appendChild(opt);
     currentInbox.textContent = 'No inbox selected';
-    messageList.innerHTML = '<div class="empty-state"><div class="icon">📬</div><div class="title">No inboxes yet</div><div class="sub">Click <b>New</b> to create a disposable email address.</div></div>';
     messageCount.textContent = '0 messages';
+    closeDetail();
+    messageList.replaceChildren(
+      createEmptyState('📬', 'No inboxes yet', 'Click New to create a disposable email address.')
+    );
     return;
   }
 
@@ -95,25 +133,93 @@ async function loadInboxes(selectedAddress) {
   await loadMessages();
 }
 
+function renderMessageList(messages) {
+  messageList.replaceChildren();
+
+  messages.forEach((msg) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'message-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+    meta.textContent = `From: ${msg.from_address} • ${new Date(msg.received_at).toLocaleString()}`;
+
+    const subject = document.createElement('strong');
+    subject.textContent = msg.subject || '(no subject)';
+
+    const preview = document.createElement('div');
+    preview.className = 'message-preview';
+    preview.textContent = getPreview(msg.body, msg.html_body);
+
+    btn.append(meta, subject, preview);
+    btn.addEventListener('click', () => openDetail(msg));
+    messageList.appendChild(btn);
+  });
+}
+
+function showTab(tab) {
+  const isHtml = tab === 'html' && !tabHtml.classList.contains('hidden');
+  tabText.classList.toggle('active', !isHtml);
+  tabHtml.classList.toggle('active', isHtml);
+  tabText.setAttribute('aria-selected', String(!isHtml));
+  tabHtml.setAttribute('aria-selected', String(isHtml));
+  detailText.classList.toggle('hidden', isHtml);
+  detailHtml.classList.toggle('hidden', !isHtml);
+}
+
+function renderDetail(msg) {
+  detailFrom.textContent = msg.from_address || '(unknown)';
+  detailTo.textContent = msg.inbox_address || '';
+  detailSubject.textContent = msg.subject || '(no subject)';
+  detailReceived.textContent = new Date(msg.received_at).toLocaleString();
+
+  detailText.textContent = (msg.body || '').trim() || '(no text body)';
+
+  const htmlBody = msg.html_body || '';
+  detailHtmlFrame.srcdoc = htmlBody;
+  tabHtml.classList.toggle('hidden', !htmlBody.trim());
+
+  showTab(getInitialTab(msg.body, htmlBody));
+}
+
+function openDetail(msg) {
+  selectedMessageId = msg.id;
+  renderDetail(msg);
+  messageList.classList.add('hidden');
+  messageDetail.classList.remove('hidden');
+}
+
+function closeDetail() {
+  selectedMessageId = null;
+  messageDetail.classList.add('hidden');
+  messageList.classList.remove('hidden');
+  detailHtmlFrame.srcdoc = '';
+}
+
 async function loadMessages() {
   const address = inboxSelect.value;
   if (!address) return;
   currentInbox.textContent = address;
   const messages = await fetchJson(`/api/inboxes/${encodeURIComponent(address)}/messages`);
+  currentMessages = messages;
   messageCount.textContent = `${messages.length} messages`;
 
   if (!messages.length) {
-    messageList.innerHTML = '<div class="empty-state"><div class="icon">✉️</div><div class="title">Inbox empty</div><div class="sub">Emails sent to this address will appear here.</div></div>';
+    closeDetail();
+    messageList.replaceChildren(
+      createEmptyState('✉️', 'Inbox empty', 'Emails sent to this address will appear here.')
+    );
     return;
   }
 
-  messageList.innerHTML = messages.map((msg) => `
-    <div class="message-item">
-      <div class="message-meta">From: ${msg.from_address} • ${new Date(msg.received_at).toLocaleString()}</div>
-      <strong>${msg.subject}</strong>
-      <p>${msg.body}</p>
-    </div>
-  `).join('');
+  renderMessageList(messages);
+
+  if (selectedMessageId) {
+    const selected = messages.find((m) => m.id === selectedMessageId);
+    if (selected) renderDetail(selected);
+    else closeDetail();
+  }
 }
 
 function showToast(text) {
@@ -133,13 +239,20 @@ copyBtn.addEventListener('click', async () => {
 
 refreshBtn.addEventListener('click', loadMessages);
 newBtn.addEventListener('click', () => newBox.classList.toggle('hidden'));
-inboxSelect.addEventListener('change', loadMessages);
+inboxSelect.addEventListener('change', () => {
+  closeDetail();
+  loadMessages();
+});
+closeDetailBtn.addEventListener('click', closeDetail);
+tabText.addEventListener('click', () => showTab('text'));
+tabHtml.addEventListener('click', () => showTab('html'));
 
 deleteBtn.addEventListener('click', async () => {
   if (!inboxSelect.value) return;
   if (!confirm(`Delete inbox ${inboxSelect.value}?`)) return;
   const target = inboxSelect.value;
   await fetchJson(`/api/inboxes/${encodeURIComponent(target)}`, { method: 'DELETE' });
+  closeDetail();
   await loadInboxes();
 });
 
@@ -151,6 +264,7 @@ createCustomBtn.addEventListener('click', async () => {
     body: JSON.stringify({ localPart, domain })
   });
   localPartInput.value = '';
+  closeDetail();
   await loadInboxes(inbox.address);
 });
 
@@ -161,10 +275,13 @@ createRandomBtn.addEventListener('click', async () => {
     body: JSON.stringify({ domain })
   });
   localPartInput.value = '';
+  closeDetail();
   await loadInboxes(inbox.address);
 });
 
 Promise.all([loadConfig(), ensureSession()]).then(() => loadInboxes()).catch((err) => {
   console.error(err);
-  messageList.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><div class="title">Connection error</div><div class="sub">${err.message}</div></div>`;
+  messageList.replaceChildren(
+    createEmptyState('⚠️', 'Connection error', err.message)
+  );
 });

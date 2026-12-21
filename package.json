@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "test": "node --test tests/*.test.mjs",
     "db:create": "wrangler d1 create tempik-db",
     "db:migrate": "wrangler d1 execute tempik-db --file=src/db/schema.sql",
     "db:local": "wrangler d1 execute tempik-db --local --file=src/db/schema.sql"
