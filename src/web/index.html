@@ -35,6 +35,28 @@
           <span id="messageCount">0 messages</span>
         </div>
         <div id="messageList" class="message-list"></div>
+
+        <section class="message-detail hidden" id="messageDetail">
+          <div class="detail-top">
+            <button type="button" id="closeDetailBtn" class="back-btn">← Back</button>
+            <div class="detail-tabs" id="detailTabs" role="tablist">
+              <button type="button" id="tabText" class="tab-btn active" role="tab" aria-selected="true">Text</button>
+              <button type="button" id="tabHtml" class="tab-btn" role="tab" aria-selected="false">HTML</button>
+            </div>
+          </div>
+          <dl class="detail-meta">
+            <div><dt>From</dt><dd id="detailFrom"></dd></div>
+            <div><dt>To</dt><dd id="detailTo"></dd></div>
+            <div><dt>Subject</dt><dd id="detailSubject"></dd></div>
+            <div><dt>Received</dt><dd id="detailReceived"></dd></div>
+          </dl>
+          <div class="detail-body">
+            <div id="detailText" class="detail-text" role="tabpanel"></div>
+            <div id="detailHtml" class="detail-html hidden" role="tabpanel">
+              <iframe id="detailHtmlFrame" sandbox="" title="Email HTML content"></iframe>
+            </div>
+          </div>
+        </section>
       </section>
 
       <footer>
