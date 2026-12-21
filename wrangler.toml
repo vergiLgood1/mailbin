@@ -2,8 +2,8 @@ name = "mailbin"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
 
-# Set workers_dev to false when using your own domain
-workers_dev = false
+# workers.dev enabled until mailbin.biz.id zone is added to Cloudflare
+workers_dev = true
 
 # ---- D1 Database ----
 # Step 1: run `bunx wrangler d1 create mailbin-db`
@@ -11,17 +11,17 @@ workers_dev = false
 [[d1_databases]]
 binding = "DB"
 database_name = "mailbin-db"
-database_id = "10e984a6-a582-4791-b15e-1fadf80b2538"
+database_id = "9c87dc4c-e024-4b0f-846b-7f99655fad7e"
 
 # ---- Email Worker ----
 [email]
 action = "process"
 
 # ---- Custom domain routes ----
-# CHANGE THIS to your own domain (e.g. mailbin.example.com)
-[[routes]]
-pattern = "mailbin.biz.id"
-custom_domain = true
+# Uncomment after adding mailbin.biz.id as a zone in this Cloudflare account.
+# [[routes]]
+# pattern = "mailbin.biz.id"
+# custom_domain = true
 
 # ---- Environment variables ----
 # CHANGE THESE to your own domain
