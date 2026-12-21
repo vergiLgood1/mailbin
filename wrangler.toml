@@ -22,6 +22,10 @@ action = "process"
 pattern = "mailbin.biz.id"
 custom_domain = true
 
+[[routes]]
+pattern = "www.mailbin.biz.id"
+custom_domain = true
+
 # ---- Environment variables ----
 # CHANGE THESE to your own domain
 [vars]
